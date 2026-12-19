@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Dónde está mi tarea?</title>
+<meta name="claude:search" content="Buscador comunitario y sencillo para ubicar tareas en la app Minute Data. Escribes lo que vas a hacer con tus palabras, como lavar el carro o guindar la ropa, y te muestra en tres pasos con capturas resaltadas en verde dónde tocar. Tiene atajos colgados en un tendedero, reseña con estrellas y un buzón para pedir tareas que faltan.">
+<meta name="theme-color" content="#2B3FBF">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis Tareas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--anil:#2B3FBF;--anil2:#2236A8;--mango:#FFC93C;--ok:#22C55E;--okd:#15803d;--ink:light-dark(#17183B,#EEF0FF);--mut:light-dark(#545778,#B4B8DA);--bg:light-dark(#FFFFFF,#12132B);--soft:light-dark(#F1F3FF,#1C1E40);--line:light-dark(#DADDF5,#2E3160)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0;font-weight:800}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mango);outline-offset:3px}
+.w{max-width:600px;margin:0 auto;padding-inline:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--anil);color:#fff;position:relative;overflow:hidden;padding:0 0 26px}
+.cuerda{display:block;width:100%;height:92px}
+.hero h1{font-size:clamp(40px,11vw,58px);letter-spacing:-.5px;margin-top:-6px}
+.hero .sub{margin:4px 0 18px;font-size:19px;color:#DDE2FF}
+.caja{display:flex;align-items:center;background:#fff;border-radius:22px;padding:6px 6px 6px 18px;box-shadow:0 10px 0 var(--anil2)}
+.caja svg{flex:none;color:#7A7FA8}
+#q{flex:1;border:0;outline:0;background:transparent;color:#17183B;font-size:21px;padding:14px 10px;min-height:56px}
+#q::placeholder{color:#8A8EB3}
+.ir{border:0;border-radius:16px;background:var(--mango);color:#17183B;font:800 20px "Baloo 2",sans-serif;padding:0 20px;min-height:56px}
+.ir:active{transform:translateY(2px)}
+.legal{margin:16px 0 0;font-size:14.5px;color:#C9CFFF}
+.legal b{color:#fff}
+</style>
+<style>
+.ayuda{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--anil2);color:#fff;font:800 24px "Baloo 2",sans-serif;z-index:2}
+.inst{background:var(--mango);color:#17183B}
+.inst .w{display:flex;align-items:center;gap:12px;padding-block:14px}
+.inst img{width:46px;height:46px;border-radius:12px;flex:none}
+.inst p{margin:0;flex:1;font-weight:700;font-size:17px;line-height:1.25}
+.inst p small{display:block;font-weight:400;font-size:15px}
+.inst .como{border:0;border-radius:14px;background:#17183B;color:#fff;font-weight:700;font-size:16px;padding:0 14px;min-height:48px;flex:none}
+.inst .x{border:0;background:none;width:40px;height:48px;font-size:26px;color:#17183B;flex:none;padding:0}
+dialog.hoja{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;border-radius:26px 26px 0 0;background:var(--bg);color:var(--ink)}
+dialog.hoja::backdrop{background:rgba(10,12,40,.6)}
+.hoja-in{padding:18px 18px 26px;overflow:auto;max-height:92vh}
+.hoja-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.hoja-top h2{font-size:28px}
+.cerrar{border:0;background:var(--soft);width:48px;height:48px;border-radius:50%;font-size:26px;flex:none}
+.so{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--soft);padding:6px;border-radius:16px;margin:8px 0 16px}
+.so button{border:0;border-radius:12px;min-height:50px;background:none;font-weight:700;font-size:18px}
+.so button[aria-pressed=true]{background:var(--anil);color:#fff}
+.ipasos{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.ipasos li{display:grid;gap:8px}
+.ipasos .paso{font-size:20px}
+.nota-i{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:16.5px;margin:16px 0 0}
+.inst-ya{width:100%;border:0;border-radius:18px;background:var(--ok);color:#06240f;font:800 22px "Baloo 2",sans-serif;min-height:62px;margin:4px 0 14px}
+dialog.bien{border:0;padding:0;width:min(100%,460px);max-width:100%;height:100%;max-height:100%;margin:auto;background:var(--anil);color:#fff}
+@media (min-height:760px){dialog.bien{height:auto;max-height:92vh;border-radius:28px}}
+dialog.bien::backdrop{background:rgba(10,12,40,.75)}
+.bien-in{display:flex;flex-direction:column;height:100%;padding:18px}
+.saltar{align-self:flex-end;border:0;background:none;color:#DDE2FF;font-size:17px;min-height:44px;padding:0 6px}
+.slides{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:grid;align-content:center;justify-items:center;text-align:center;gap:14px;padding:10px 8px}
+.slide h2{font-size:clamp(32px,9vw,40px);color:#fff}
+.slide p{margin:0;font-size:20px;color:#DDE2FF;max-width:30ch}
+.puntos{display:flex;justify-content:center;gap:8px;margin:10px 0 16px}
+.puntos i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35)}
+.puntos i.on{background:var(--mango);width:28px;border-radius:5px}
+.sig{border:0;border-radius:18px;background:var(--mango);color:#17183B;font:800 22px "Baloo 2",sans-serif;min-height:62px;width:100%}
+</style>
+<header class="hero">
+  <button type="button" class="ayuda" id="ayuda" aria-label="Cómo se usa">?</button>
+  <svg class="cuerda" viewBox="0 0 600 92" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-10 20 Q300 70 610 20" fill="none" stroke="#C9CFFF" stroke-width="3"/>
+    <g fill="#FFC93C"><path d="M70 30 h46 l6 40 h-58z" transform="rotate(-4 93 50)"/></g>
+    <g fill="#fff" opacity=".92"><path d="M190 46 h70 v8 l-10 4 v26 h-50 v-26 l-10-4z"/></g>
+    <g fill="#22C55E"><path d="M372 44 q30 -6 60 0 v40 q-30 6 -60 0z"/></g>
+    <g fill="#FF8FB1"><path d="M490 30 h24 v52 h-12 l-2 -20 -2 20 h-12z" transform="rotate(5 502 56)"/></g>
+    <g fill="#8B5A2B"><rect x="88" y="22" width="6" height="16" rx="2"/><rect x="221" y="38" width="6" height="16" rx="2"/><rect x="398" y="38" width="6" height="16" rx="2"/><rect x="499" y="23" width="6" height="16" rx="2"/></g>
+  </svg>
+  <div class="w">
+    <h1>¿Qué vas a hacer hoy?</h1>
+    <p class="sub">Escríbelo como lo dices tú y te muestro dónde está en Minute.</p>
+    <form id="f" role="search" autocomplete="off">
+      <label class="caja">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <input id="q" type="search" placeholder="Ej: lavar el carro" aria-label="¿Qué vas a hacer hoy?" enterkeyhint="search">
+        <button class="ir" type="submit">Buscar</button>
+      </label>
+    </form>
+    <p class="legal">Guía hecha por usuarios para usuarios. <b>No es oficial</b> de Minute ni de los administradores del grupo.</p>
+  </div>
+</header>
+<div class="inst" id="inst" hidden><div class="w">
+  <img src="apple-touch-icon.png" alt="">
+  <p>Ponla en tu pantalla de inicio<small>Así la abres rápido, hasta sin internet</small></p>
+  <button type="button" class="como" id="como">Cómo hacerlo</button>
+  <button type="button" class="x" id="noinst" aria-label="Ahora no">×</button>
+</div></div>
+
+<style>
+main{padding:26px 0 8px}
+.tend h2{font-size:26px;margin:0 0 4px}
+.tend p{margin:0 0 6px;color:var(--mut)}
+.mecate{position:relative;padding-top:22px}
+.mecate::before{content:"";position:absolute;inset:8px 0 auto;height:3px;background:var(--line);border-radius:3px}
+.prendas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
+.prenda{position:relative;border:0;border-radius:18px;padding:22px 12px 16px;min-height:86px;font:700 19px/1.2 "Atkinson Hyperlegible",sans-serif;color:#17183B;text-align:center;box-shadow:0 5px 0 rgba(23,24,59,.18);transition:transform .15s}
+.prenda::before{content:"";position:absolute;top:-16px;left:50%;width:12px;height:30px;margin-left:-6px;border-radius:3px;background:#8B5A2B;box-shadow:inset -3px 0 0 #6E4520}
+.prenda:nth-child(odd){transform:rotate(-1.6deg)}.prenda:nth-child(even){transform:rotate(1.4deg)}
+.prenda:active{transform:rotate(0) scale(.97)}
+.c1{background:#FFC93C}.c2{background:#BFD0FF}.c3{background:#9EE8B9}.c4{background:#FFC2D4}
+</style>
+<style>
+.atajos{display:grid;gap:14px;margin:0 0 30px}
+.atajo{display:flex;align-items:center;gap:16px;border:0;border-radius:24px;padding:18px;text-align:start;color:#17183B;min-height:96px;box-shadow:0 6px 0 rgba(23,24,59,.2)}
+.atajo:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(23,24,59,.2)}
+.atajo b{display:block;font:800 25px/1.05 "Baloo 2",sans-serif}
+.atajo span{font-size:16.5px}
+.atajo svg{flex:none}
+.a1{background:var(--mango)}.a2{background:#9EE8B9}
+.barra{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.volver{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 0;min-height:48px;font-weight:700;font-size:18px;color:var(--anil)}
+:root[data-theme=dark] .volver{color:#9DAEFF}
+.vista h2.tit{font-size:clamp(32px,9vw,40px);margin:4px 0 6px}
+.vista .intro{color:var(--mut);margin:0 0 18px}
+.paso-g{display:flex;align-items:center;gap:10px;font:800 21px "Baloo 2",sans-serif;margin:8px 0 12px}
+.cosas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cosa{position:relative;border:3px solid var(--line);background:var(--bg);border-radius:18px;padding:14px 12px 14px 46px;text-align:start;min-height:64px;font-weight:700;font-size:17.5px;line-height:1.2}
+.cosa::before{content:"";position:absolute;left:12px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:8px;border:3px solid var(--line);background:var(--bg)}
+.cosa[aria-pressed=true]{border-color:var(--ok);background:light-dark(#E8FBEF,#12301E)}
+.cosa[aria-pressed=true]::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4L18 8' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;border-color:var(--ok)}
+.fijo{position:sticky;bottom:0;padding:12px 0 14px;background:linear-gradient(transparent,var(--bg) 30%);margin-top:6px}
+.grande{width:100%;border:0;border-radius:18px;background:var(--anil);color:#fff;font:800 22px "Baloo 2",sans-serif;min-height:62px}
+.grande:disabled{background:var(--line);color:var(--mut)}
+.resumen{background:var(--anil);color:#fff;border-radius:24px;padding:20px 18px;margin:0 0 18px}
+.resumen b.n{display:block;font:800 clamp(40px,12vw,54px)/1 "Baloo 2",sans-serif;color:var(--mango)}
+.resumen p{margin:6px 0 0;color:#DDE2FF}
+.gana{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:16px;color:#DDE2FF}
+.gana input{width:96px;border:0;border-radius:12px;padding:10px;font-size:18px;color:#17183B}
+.gana b{color:#fff;font-size:18px}
+.consejo{background:light-dark(#FFF4D1,#3A2F0E);border-radius:18px;padding:12px 14px;margin:0 0 18px;font-size:17px}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.vid{background:var(--soft);border-radius:22px;padding:16px;display:grid;gap:8px}
+.vid.hecho{opacity:.55}
+.vid.hecho h3{text-decoration:line-through}
+.vid-top{display:flex;gap:12px;align-items:flex-start}
+.vid h3{font-size:22px;line-height:1.1}
+.vid .cuando{font-size:15.5px;color:var(--okd);font-weight:700}
+:root[data-theme=dark] .vid .cuando{color:var(--ok)}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{background:var(--bg);border-radius:999px;padding:4px 12px;font-size:15.5px;font-weight:700}
+.vid p{margin:0;font-size:17px}
+.vid-bot{display:flex;gap:8px;flex-wrap:wrap}
+.listo{border:3px solid var(--ok);background:var(--bg);color:var(--ink);border-radius:14px;padding:8px 16px;min-height:50px;font-weight:700;font-size:17px}
+.vid.hecho .listo{background:var(--ok);color:#06240f}
+.vid details{width:100%}
+.vid summary{display:inline-flex;align-items:center;min-height:50px;padding:8px 16px;border-radius:14px;border:3px solid var(--line);background:var(--bg);font-weight:700;font-size:17px;cursor:pointer;list-style:none}
+.vid summary::-webkit-details-marker{display:none}
+.vid details[open] summary{border-color:var(--anil)}
+.mini{display:grid;gap:14px;margin-top:12px}
+.mini span{font-weight:700}
+.mini img{width:100%;max-width:400px;border-radius:16px;display:block;margin-top:6px;background:#111}
+.dias{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.dia{border:3px solid var(--line);background:var(--bg);border-radius:18px;min-height:70px;font:800 22px "Baloo 2",sans-serif}
+.dia[aria-pressed=true]{border-color:var(--anil);background:var(--anil);color:#fff}
+.otrodia{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}
+.otrodia input{border:3px solid var(--line);border-radius:14px;padding:10px 12px;font-size:18px;background:var(--bg);color:var(--ink);min-height:54px}
+.pago{border-radius:26px;background:#9EE8B9;color:#06240f;padding:22px 18px;margin:20px 0 14px;animation:sube .35s ease-out}
+.pago .lbl{margin:0;font-size:17px}
+.pago b.f{display:block;font:800 clamp(34px,10vw,46px)/1.05 "Baloo 2",sans-serif;margin:4px 0 8px}
+.pago p{margin:6px 0 0;font-size:17px}
+.prox{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.prox span{background:var(--soft);border-radius:999px;padding:6px 14px;font-weight:700}
+.fuente{color:var(--mut);font-size:15px}
+</style>
+<main class="w" id="out" aria-live="polite"></main>
+
+<style>
+.ans{border-radius:26px;background:var(--soft);padding:22px 18px;margin-bottom:22px;animation:sube .35s ease-out}
+@keyframes sube{from{opacity:0;transform:translateY(10px)}}
+.ans .lbl{margin:0;color:var(--mut);font-size:17px}
+.ans h2{font-size:clamp(30px,8vw,38px);margin:0 0 14px;color:var(--ink)}
+.grupo{display:inline-flex;align-items:center;gap:8px;background:var(--ok);color:#06240f;font-weight:700;border-radius:999px;padding:8px 16px 8px 10px;font-size:18px}
+.grupo svg{flex:none}
+.datos{display:grid;gap:10px;margin:16px 0 0}
+.dato{background:var(--bg);border-radius:16px;padding:12px 14px;font-size:18px}
+.dato.ojo{background:light-dark(#FFF4D1,#3A2F0E);box-shadow:inset 5px 0 0 var(--mango)}
+.pasos{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:26px}
+.pasos li{display:grid;gap:10px}
+.paso{display:flex;align-items:center;gap:12px;font:700 21px/1.2 "Baloo 2",sans-serif}
+.num{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--anil);color:#fff;font:800 22px "Baloo 2",sans-serif}
+.pasos img{width:100%;max-width:440px;border-radius:20px;display:block;background:#111;border:4px solid var(--bg);box-shadow:0 0 0 2px var(--line)}
+.otras{margin:6px 0 22px}
+.otras h3{font-size:22px;margin:0 0 10px}
+.alt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:start;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:12px 16px;margin-bottom:10px;min-height:60px;font-weight:700;font-size:18px}
+.alt small{display:block;font-weight:400;color:var(--mut);font-size:15.5px}
+.alt svg{flex:none;color:var(--mut)}
+.vacio{border-radius:26px;background:var(--soft);padding:22px 18px;margin-bottom:18px}
+.vacio h2{font-size:28px;margin-bottom:6px}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 24px}
+.btn2{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:10px 18px;min-height:52px;font-weight:700;font-size:17px}
+</style>
+
+<style>
+.panel{border-radius:26px;padding:22px 18px;margin:0 0 20px}
+.buzon{background:light-dark(#FFF4D1,#2E2710)}
+.vacio.no{border-left:6px solid #E5484D}
+.vacio.duda{border-left:6px solid var(--mango,#FFC93C)}
+.vacio .avisa,.duda2 .avisa{margin-top:14px;width:100%;white-space:normal;line-height:1.25}
+.vacio small{display:block;margin-top:8px;opacity:.75}
+.duda2{padding-top:0;background:none;box-shadow:none}
+.buzon h2,.resena h2{font-size:26px;margin-bottom:4px}
+.panel p{margin:0 0 10px;color:var(--mut)}
+.panel textarea{width:100%;min-height:96px;border:2px solid var(--line);border-radius:16px;padding:14px;font-size:18px;background:var(--bg);color:var(--ink);resize:vertical}
+.enviar{width:100%;border:0;border-radius:16px;background:var(--anil);color:#fff;font:800 20px "Baloo 2",sans-serif;min-height:58px;margin-top:10px}
+.prueba{display:block;margin-top:10px;color:var(--mut);font-size:14px;text-align:center}
+.resena{background:var(--soft);text-align:center}
+.est{display:flex;justify-content:center;gap:6px;margin:6px 0 12px}
+.est button{background:none;border:0;padding:0;width:54px;height:54px;color:var(--line);transition:transform .12s}
+.est button svg{width:100%;height:100%}
+.est button.on{color:var(--mango)}
+.est button:active{transform:scale(.88)}
+.gracias{padding:8px 0}
+.gracias h2{color:var(--okd)}
+:root[data-theme=dark] .gracias h2{color:var(--ok)}
+.todas summary{font:700 20px "Baloo 2",sans-serif;cursor:pointer;padding:14px 0;min-height:48px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.todas summary::-webkit-details-marker{display:none}
+.todas summary::after{content:"+";font-size:30px;line-height:1;color:var(--anil)}
+.todas details[open] summary::after{content:"–"}
+.gr h3{font-size:19px;margin:18px 0 6px;color:var(--anil)}
+:root[data-theme=dark] .gr h3{color:#9DAEFF}
+.gr button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;font-size:18px;min-height:52px}
+footer{background:var(--anil);color:#DDE2FF;font-size:14.5px;padding:22px 0 30px;margin-top:20px}
+.firma{text-align:center;margin:16px 0 0;color:#fff;font-size:16px}
+.firma a{color:var(--mango);font-weight:700;text-decoration:none}
+</style>
+<section class="w" id="extra">
+  <div class="panel buzon" id="buzon">
+   <div id="buzonForm">
+    <h2>¿No encontraste tu tarea?</h2>
+    <p>Escribe qué querías hacer. Lo revisamos y lo agregamos a la guía.</p>
+    <textarea id="falta" placeholder="Ej: limpiar el aire acondicionado" aria-label="Qué tarea no encontraste"></textarea>
+    <button class="enviar" type="button" id="envFalta">Enviar</button>
+    <small class="prueba">Vista de prueba: por ahora no se guarda.</small>
+   </div>
+   <div class="gracias" id="buzonOk" hidden><h2>¡Recibido!</h2><p id="buzonTxt"></p><button type="button" class="btn2" id="otraFalta">Avisar otra tarea</button><small class="prueba">Vista de prueba: por ahora no se guarda.</small></div>
+  </div>
+  <div class="panel resena" id="resena">
+   <div id="resForm">
+    <h2>¿Te sirvió esta guía?</h2>
+    <p>Toca las estrellas</p>
+    <div class="est" id="est" role="radiogroup" aria-label="Calificación de 1 a 5"></div>
+    <textarea id="coment" placeholder="¿Qué le mejorarías? (opcional)" aria-label="Comentario opcional"></textarea>
+    <button class="enviar" type="button" id="envRes">Enviar</button>
+    <small class="prueba" id="resmsg">Vista de prueba: por ahora no se guarda.</small>
+   </div>
+   <div class="gracias" id="resOk" hidden><h2>¡Gracias por tu opinión!</h2><p>Nos ayuda a mejorar la guía.</p><button type="button" class="btn2" id="otraRes">Cambiar mi calificación</button><small class="prueba">Vista de prueba: por ahora no se guarda.</small></div>
+  </div>
+  <div class="todas"><details><summary>Ver todas las tareas por grupo</summary><div id="lista"></div></details></div>
+</section>
+<dialog class="hoja" id="guia" aria-label="Cómo ponerla en tu pantalla de inicio"><div class="hoja-in">
+  <div class="hoja-top"><h2>Ponla en tu pantalla</h2><button type="button" class="cerrar" data-cerrar aria-label="Cerrar">×</button></div>
+  <div class="so" role="group" aria-label="Tu teléfono"><button type="button" data-so="ios">Tengo iPhone</button><button type="button" data-so="and">Tengo Android</button></div>
+  <div id="guiaPasos"></div>
+</div></dialog>
+<dialog class="bien" id="bien" aria-label="Bienvenida"><div class="bien-in">
+  <button type="button" class="saltar" id="saltar">Saltar</button>
+  <div class="slides" id="slides"></div>
+  <div class="puntos" id="puntos"></div>
+  <button type="button" class="sig" id="sig" autofocus>Siguiente</button>
+</div></dialog>
+<footer><div class="w">Herramienta comunitaria sin relación con Minute Data ni con Train Them AI. La información se tomó de pantallas de la propia app el 19/12/2026 y puede cambiar: si algo no coincide, manda lo que diga tu app. Si usas mucho una tarea, la app puede ocultarla un tiempo.<p class="firma">Hecho por Luis · <a href="https://wa.me/584165434760">+58 416 543 4760</a></p></div></footer>
+
+<script>
+{
+const CATS={
+ lavanderia:"Lavandería y ropa",cocina:"Cocina, cocina y platos",limpieza:"Limpieza y ordenación",
+ organizacion:"Organización y almacenamiento",mantenimiento:"Mantenimiento y proyectos del hogar",
+ vehiculo:"Cuidado personal del vehículo",exterior:"Exterior y jardín",mascotas:"Mascotas y animales",
+ recados:"Recados",repite:"Repite después de mí"
+};
+/* t: título en la app · c: filtro · m: máximo de minutos por video (null = no visto)
+   d: qué dice la app · r: reglas de la app · k: palabras clave (1.ª = principal) · x: 2+ personas */
+const T=[
+ {id:"doblar",t:"Doblar y colgar la ropa",c:"lavanderia",m:20,d:"Doblar ropa limpia, colgarla en ganchos o en un tendedero.",r:"No vale: planchar más de una cuarta parte del video.",k:"ropa doblar colgar planchar"},
+ {id:"lavadora",t:"Lavandería a máquina",c:"lavanderia",m:10,d:"Meter o sacar ropa de la lavadora o secadora y ponerla a funcionar.",r:"No vale: lavar a mano (para eso hay otra tarea).",k:"lavadora ropa limpiar"},
+ {id:"amano",t:"Lavar la ropa a mano",c:"lavanderia",m:30,d:"Lavar ropa a mano en un fregadero, palangana o bañera, y escurrirla o colgarla para secar.",k:"amano ropa limpiar colgar"},
+ {id:"zapatos",t:"Limpieza y cuidado de calzado",c:"lavanderia",m:10,d:"Cepillar la suciedad de un par de zapatos, aplicar pulidor y sacarles brillo.",k:"zapatos limpiar"},
+
+ {id:"compra",t:"Guardando la compra y la comida",c:"cocina",m:20,d:"Sacar las compras de las bolsas y guardar cada cosa en su sitio: despensa, nevera o congelador.",k:"guardarcompra guardar compras ordenar"},
+ {id:"bebidas",t:"Preparación de bebidas",c:"cocina",m:15,d:"Preparar café u otra bebida y dejar limpio el lugar.",k:"bebida"},
+ {id:"mesa",t:"Poner la mesa y servir la comida",c:"cocina",m:15,d:"Poner la mesa con platos, cubiertos, vasos y lo necesario para comer.",k:"mesa servir platos"},
+ {id:"lavavajillas",t:"Carga y descarga de lavavajillas",c:"cocina",m:30,d:"Meter platos sucios en el lavavajillas y ponerlo a funcionar, o sacar los limpios y guardarlos.",r:"Si lavas a mano, usa «Lavar los platos a mano».",k:"lavavajillas platos"},
+ {id:"platos",t:"Lavar los platos a mano",c:"cocina",m:30,d:"Lavar platos, ollas y cubiertos a mano en el fregadero y ponerlos a secar.",k:"platos limpiar fregar"},
+ {id:"utensilios",t:"Guarda los utensilios de cocina",c:"cocina",m:20,d:"Guardar los platos y utensilios ya limpios en sus gabinetes y cajones, y despejar el mesón.",k:"platos guardar ordenar cocinalugar"},
+ {id:"batidora",t:"Usando la batidora",c:"cocina",m:null,d:"Usar una batidora para preparar comida o bebidas: poner ingredientes, batir y servir.",k:"batidora cocinar bebida"},
+ {id:"cocinar",t:"Cocina",c:"cocina",m:30,d:"Preparar o cocinar comida: lavar, picar, mezclar o cocinar en la cocina, el horno o la parrilla.",k:"cocinar"},
+
+ {id:"gimnasio",t:"Limpieza y organización de equipos de gimnasio",c:"limpieza",m:25,d:"Limpiar el equipo de ejercicio después de usarlo y guardar las pesas en su sitio.",k:"gimnasio limpiar ordenar"},
+ {id:"dormitorio",t:"Dormitorio limpio y ordenado",c:"limpieza",m:30,d:"Limpiar u ordenar un cuarto: quitar polvo, limpiar superficies, pasar la aspiradora, ordenar cosas y tender la cama.",k:"cuarto limpiar ordenar cama polvo aspirar"},
+ {id:"sabanas",t:"Cambiar sábanas y hacer camas",c:"limpieza",m:null,d:"Quitar la ropa de cama y volver a tender la cama con sábanas, cobijas y almohadas limpias.",k:"cama"},
+ {id:"cocinalimpia",t:"Cocina limpia y ordenada",c:"limpieza",m:30,d:"Limpiar u ordenar la cocina: mesones, gabinetes, fregadero o aparatos (nevera, microondas…).",r:"Ojo: está en «Limpieza y ordenación», no en «Cocina».",k:"cocinalugar limpiar ordenar"},
+ {id:"recoger",t:"Recoger y guardar objetos",c:"limpieza",m:20,d:"Recoger juguetes o ropa regados y guardarlos en su lugar.",r:"La app pide: caminar recogiendo, no quedarte en un solo sitio.",k:"juguetes ordenar guardar"},
+ {id:"basura",t:"Basura y reciclaje",c:"limpieza",m:10,d:"Sacar las bolsas de basura llenas al contenedor de afuera y poner bolsas nuevas.",k:"basura"},
+ {id:"aspirado",t:"Aspirado",c:"limpieza",m:30,d:"Pasar la aspiradora por alfombras o pisos, moviendo cosas ligeras, y guardar la aspiradora.",r:"No vale: trapear ni barrer a mano.",k:"aspirar piso alfombra"},
+ {id:"bano",t:"Baño limpio y ordenado",c:"limpieza",m:30,d:"Limpiar u ordenar el baño: inodoro, lavamanos, ducha o bañera, superficies y artículos de aseo.",k:"bano limpiar ordenar"},
+
+ {id:"cargacarro",t:"Carga o descarga de un vehículo",c:"organizacion",m:15,d:"Meter bolsas y cosas en el carro para un viaje, o sacarlas al volver.",r:"La app pide: que haya un vehículo.",k:"maletero carro cargar"},
+ {id:"escaleras",t:"Traslado de objetos entre plantas",c:"organizacion",m:20,d:"Llevar cosas por la escalera a otro piso y volver a bajar.",k:"escaleras subir cargar"},
+ {id:"cava",t:"Lleva una nevera",c:"organizacion",m:10,d:"Llenar una nevera portátil (cava, hielera, cooler) con hielo, bebidas y comida y cargarla al carro.",r:"Para limpiar la nevera de la cocina, usa «Cocina limpia y ordenada».",k:"cava carro cargar"},
+ {id:"caja",t:"Empaquetar y enviar una caja",c:"organizacion",m:null,d:"Llenar una caja, protegerla, cerrarla con cinta y ponerle etiqueta.",k:"caja"},
+ {id:"garaje",t:"Organización de garajes y almacenes",c:"organizacion",m:30,d:"Ordenar cosas, estantes o desorden en un garaje o depósito.",k:"garaje ordenar"},
+ {id:"escritorio",t:"Limpieza de escritorios y espacios de trabajo",c:"organizacion",m:20,d:"Despejar y ordenar un escritorio o lugar de trabajo.",k:"escritorio limpiar ordenar"},
+
+ {id:"filtro",t:"Sustitución del filtro de aire",c:"mantenimiento",m:20,d:"Abrir donde va el filtro, sacar el viejo, poner el nuevo bien orientado y cerrar.",k:"filtro reparar"},
+ {id:"instalacion",t:"Sustitución de la instalación de fontanería",c:"mantenimiento",m:30,d:"Quitar una regadera de ducha (alcachofa) vieja o una lámpara parecida y poner una nueva.",k:"lampara ducha reparar"},
+ {id:"cortinas",t:"Montaje de pared y cortinas",c:"mantenimiento",m:25,d:"Colgar cosas en paredes o ventanas, o poner cortinas o persianas, incluida la preparación.",k:"cortinas pared"},
+ {id:"muebles",t:"Montaje o reparación de muebles",c:"mantenimiento",m:null,d:"Armar muebles o cosas parecidas con sus piezas, usando herramientas.",k:"muebles armar reparar"},
+ {id:"navidad",t:"Decoración y montaje estacional",c:"mantenimiento",m:null,d:"Poner o quitar los adornos de Navidad por la casa.",k:"navidad"},
+
+ {id:"neumaticos",t:"Servicio de neumáticos",c:"vehiculo",m:20,d:"Cualquier trabajo con los cauchos o ruedas de un vehículo.",k:"llantas carro"},
+ {id:"mecanica",t:"Mantenimiento de vehículos",c:"vehiculo",m:10,d:"Mantenimiento o reparación de un vehículo.",k:"mecanica carro reparar"},
+ {id:"lavacarro",t:"Limpieza y detallado de coches",c:"vehiculo",m:30,d:"Limpiar el carro por dentro o por fuera: sacar basura, aspirar, limpiar, lavar o secar.",r:"No vale: manejar.",k:"carro limpiar aspirar exterior interior"},
+
+ {id:"acampada",t:"Montaje y desmontaje de acampada",c:"exterior",m:null,d:"Armar una carpa desde su bolsa, desarmarla y volver a guardarla.",k:"carpa"},
+ {id:"manguera",t:"Conecta una manguera o un aspersor",c:"exterior",m:null,d:"Conectar la manguera al grifo y un aspersor, usarla y luego enrollarla.",k:"manguera regar jardin"},
+ {id:"lena",t:"Manejo de leña",c:"exterior",m:15,d:"Apilar leña cortada en un montón o estante ordenado y firme.",k:"lena"},
+ {id:"jardin",t:"Cuidado de jardín y jardín",c:"exterior",m:30,d:"Cualquier trabajo de jardinería.",r:"No vale: rastrillar más de una cuarta parte del video.",k:"jardin monte plantas limpiar exterior"},
+ {id:"parrilla",t:"Parrilla y barbacoa",c:"exterior",m:30,d:"Encender la parrilla, cocinar y voltear la comida, servir y apagarla.",k:"parrilla jardin cocinar"},
+ {id:"canalones",t:"Limpieza de canalones y tejados",c:"exterior",m:30,d:"Sacar hojas y basura de canales y bajantes del techo.",k:"canales limpiar exterior"},
+ {id:"piscina",t:"Mantenimiento de la piscina",c:"exterior",m:null,d:"Limpiar o vaciar una piscina y cuidar la zona alrededor.",r:"No vale: una bañera o un balde.",k:"piscina limpiar"},
+ {id:"picnic",t:"Prepara y prepara un picnic al aire libre",c:"exterior",m:15,d:"Poner una manta, comida y platos para un picnic afuera, y luego recoger todo.",k:"picnic"},
+ {id:"patio",t:"Cuidado de muebles de patio y exterior",c:"exterior",m:30,d:"Acomodar y limpiar muebles de patio, terraza, balcón o porche.",k:"porche muebles exterior limpiar"},
+ {id:"plantas",t:"Cuidado de plantas",c:"exterior",m:30,d:"Regar o cuidar plantas, adentro o afuera.",k:"plantas regar"},
+ {id:"presion",t:"Limpieza a presión",c:"exterior",m:30,d:"Lavar con hidrolavadora el patio, la entrada u otra superficie de afuera.",k:"presion limpiar porche exterior"},
+ {id:"nieve",t:"Limpieza de nieve y hielo",c:"exterior",m:null,d:"Quitar nieve de entradas, caminos y escaleras.",k:"nieve"},
+ {id:"porche",t:"Barre el porche",c:"exterior",m:20,d:"Barrer la suciedad de un porche, patio o terraza.",r:"La app pide: que sea al aire libre.",k:"barrer porche exterior"},
+
+ {id:"arena",t:"Caja de arena y excrementos de mascotas",c:"mascotas",m:15,d:"Sacar lo sucio de la arena del gato, poner arena limpia y botar lo recogido.",k:"gato excremento"},
+ {id:"paseo",t:"Paseo de perros",c:"mascotas",m:null,d:"Sacar a pasear al perro, ponerle la correa y recoger lo que haga en el camino.",k:"perro pasear"},
+ {id:"alimentar",t:"Alimentación de mascotas",c:"mascotas",m:10,d:"Llenar el plato de comida y cambiar el agua de la mascota.",k:"perro gato alimentar"},
+
+ {id:"gasolina",t:"Bomba de gasolina",c:"recados",m:10,d:"Echar gasolina en la estación de servicio.",r:"No vale: manejar.",k:"gasolina carro"},
+ {id:"compras",t:"Compras",c:"recados",m:30,d:"Hacer compras de comida, cosas de la casa o ropa: recorrer, escoger y pagar.",r:"Tiene que ser en persona. Comprar por internet no cuenta.",k:"compras"},
+
+ {id:"repite",t:"Enséñame primero, luego repite",c:"repite",m:null,x:1,d:"Dos partes: una persona te enseña mientras la grabas, y luego tú lo repites. Las dos partes deben durar más o menos lo mismo. Hay varias versiones.",k:"ensenar"}
+];
+const NOTAS=[
+ {k:"pintar",h:"No hay tarea para pintar",p:"Ninguna tarea de la app es de pintura.",rel:[]},
+ {k:"manualidad",h:"No hay tarea de manualidades",p:"La app no tiene tareas de manualidades.",rel:[]},
+ {k:"ventanas",h:"No hay tarea solo de ventanas",p:"Ninguna tarea habla de limpiar ventanas o vidrios. Las de cuarto y baño dicen «limpiar superficies».",rel:["dormitorio","bano"]},
+ {k:"trapear",h:"No hay tarea solo para trapear",p:"Ninguna tarea dice trapear o pasar coleto. La de «Aspirado» lo prohíbe. Mira estas, que son de limpiar:",rel:["dormitorio","bano","cocinalimpia"]},
+ {k:"barrerdentro",h:"No hay tarea para barrer dentro de la casa",p:"La única de barrer es «Barre el porche», y tiene que ser afuera. Mira estas:",rel:["porche","dormitorio"]},
+ {k:"sala",h:"No hay tarea para limpiar la sala o sus muebles",p:"La app no tiene una tarea de sala, mueble del TV o comedor. Si el mueble está en un cuarto, usa «Dormitorio limpio y ordenado»; si está afuera (patio, terraza), «Cuidado de muebles de patio y exterior»; si es un escritorio, «Limpieza de escritorios».",rel:["dormitorio","patio","escritorio"]},
+ {k:"mascotaaseo",h:"No hay tarea para bañar o arreglar mascotas",p:"Las tareas de mascotas son solo: pasear al perro, darles de comer y limpiar la caja de arena. Bañarlas, cortarles el pelo o las uñas no está en la app.",rel:["paseo","alimentar","arena"]},
+ {k:"bombillo",h:"Cambiar solo el bombillo no es una tarea",p:"La tarea que existe es quitar una lámpara completa o una regadera de ducha y poner una nueva. Cambiar solo el bombillo no alcanza.",rel:["instalacion"]},
+ {k:"airerepara",h:"Solo hay tarea para cambiar el filtro del aire",p:"Reparar o limpiar por dentro el aire acondicionado no está en la app. Lo único que hay es sacar el filtro viejo y poner uno nuevo.",rel:["filtro"]},
+ {k:"lavarcortinas",h:"No hay tarea para lavar cortinas",p:"La tarea que existe es colgar o poner cortinas. Lavarlas no aparece como tarea propia.",rel:["cortinas"]},
+ {k:"techoadentro",h:"No hay tarea para limpiar el techo por dentro",p:"La única tarea de techo es sacar hojas y basura de canales y techos por fuera de la casa.",rel:["canalones"]},
+ {k:"fuera",h:"Eso no está en Minute",p:"No hay ninguna tarea de la app para eso. Mejor no lo grabes: no te lo pagarían.",rel:[]},
+ {k:"planchar",h:"Planchar no tiene tarea propia",p:"En «Doblar y colgar la ropa» puedes planchar, pero solo una parte pequeña del video.",rel:["doblar"]}
+];
+const SIN=[
+ ["carro","coche","auto","automovil","carrito","camioneta","nave","vehiculo","camion","moto","motocicleta","jeep","troca","buseta"],
+ ["limpiar","lavar","asear","enjuagar","jabonar","enjabonar","restregar","fregar","limpieza","lavado","limpio","lava","lavo","limpio","detallar","encerar","pulir","brillar","desinfectar","quitar"],
+ ["exterior","fuera","afuera","externo","carroceria"],
+ ["interior","dentro","adentro","tapiceria","asientos","alfombras del carro"],
+ ["platos","plato","trastes","trastos","loza","vajilla","corotos","coroticos","cubiertos","ollas","olla","sartenes","sarten","peroles","perol","vasos","tazas","cacharros","cucharas","tenedores","utensilios"],
+ ["ropa","prendas","prenda","franela","franelas","camisa","camisas","camiseta","camisetas","remera","remeras","playera","playeras","polera","poleras","pantalon","pantalones","jean","jeans","bluejean","toallas","toalla","medias","calcetines","pijama","uniforme","short","blusas","blusa","vestido","chompa","sueter","buzo","sudadera","ropita"],
+ ["colgar","guindar","guindo","tender","tiendo","tendedero","cordel","mecate","percha","perchas","gancho","ganchos","colgador","colgadores","cuelgo","secar al sol","tendido"],
+ ["doblar","doblo","doblado","plegar","acomodar ropa"],
+ ["lavadora","lavarropas","lavarropa","secadora","maquina","lavasecadora"],
+ ["amano","mano","batea","lavadero","tina","tobo","balde","cubeta","ponchera","palangana","fregadero de ropa"],
+ ["zapatos","zapato","tenis","zapatillas","zapatilla","calzado","botas","bota","chanclas","chancletas","sandalias","championes","mocasines","tacones","guayos","lustrar","embolar","bolear","betun","limpiabotas"],
+ ["basura","residuos","desechos","tacho","caneca","zafacon","pipote","papelera","bote","tarro","basurero","cesto","reciclaje","reciclar","desperdicios"],
+ ["barrer","barro","escoba","barrida","barrido","escobillon","barridita","barrerle"],
+ ["trapear","coleto","coletear","trapeador","mopa","mapear","mapo","lampazo","fregona","suape","trapo","pano","pasar coleto","mechudo","jalar agua","haragan"],
+ ["aspirar","aspiradora","aspirado","aspiro"],
+ ["piso","suelo","pisos","baldosas","ceramica"],
+ ["alfombra","alfombras","tapete","tapetes","moqueta"],
+ ["bano","banos","sanitario","inodoro","poceta","excusado","water","wc","retrete","ducha","regadera","lavamanos","lavabo","banera","bañera","sanitarios","taza"],
+ ["cuarto","habitacion","dormitorio","recamara","pieza","alcoba","aposento","cuarto de dormir","closet","ropero","guardarropa","gavetas","cajones"],
+ ["cama","camas","sabanas","sabana","cobija","cobijas","frazada","cobertor","edredon","acolchado","colcha","almohada","almohadas","tender la cama","tendi la cama","cubrecama"],
+ ["cocinalugar","cocina","meson","mesones","encimera","encimeras","mesada","tope","fregadero","lavaplatos","pileta","estufa","hornillas","hornilla","fogon","hornalla","nevera","refri","refrigerador","refrigeradora","heladera","frigorifico","microondas","horno","alacena","gabinetes"],
+ ["cocinar","comida","almuerzo","cena","desayuno","guisar","guiso","arepas","hallacas","tamales","picar","aliños","alinos","sofrito","receta","hornear","freir","cocino","cocinando","pasapalos","empanadas","torta","pastel","postre","cocer","hervir","pan","sopa","tomate","cebolla","ajo","pelar papas","sancochar","sancocho"],
+ ["compras","comprar","mercado","supermercado","super","abasto","tienda","abarrotes","chino","feria","mercadear","hacer mercado","mandado","mandados","bodega","colmado","pulperia"],
+ ["guardarcompra","desempacar","desembalar","viveres","despensa","alacena","bolsas del mercado","guardar mercado"],
+ ["guardar","acomodar","ordenar los","poner en su sitio","organizar"],
+ ["ordenar","organizar","acomodar","arreglar","recoger","ordeno","ordenado"],
+ ["bebida","cafe","tinto","cafecito","jugo","batido","licuado","te","mate","chocolate","colada","infusion","bebidas","guayoyo","cafetera","greca"],
+ ["mesa","poner la mesa","servir","servir la comida","comedor"],
+ ["juguetes","juguete","reguero","regueros","desorden","tiradero","cosas tiradas","cosas regadas"],
+ ["jardin","grama","cesped","pasto","monte","maleza","hierba","malezas","desmalezar","podar","chapear","guadanar","rastrillar","rastrillo","hojas","patio trasero","huerta","huerto","jardineria","palear","escardillar","desyerbar","deshierbar","desmontar","yerba","quitar monte","cortar grama"],
+ ["plantas","planta","matas","mata","materos","matero","maceta","macetas","flores","flor","regar","riego","materas"],
+ ["regar","riego","manguera"],
+ ["manguera","aspersor","mangueras","grifo","llave de agua","canilla"],
+ ["lena","leña","troncos","tronco"],
+ ["parrilla","asado","barbacoa","parrillada","bbq","carne asada","churrasco","asador","asar"],
+ ["canales","canaletas","canalon","canalones","bajantes","techo","tejado","azotea","platabanda","canaleta","desagues"],
+ ["piscina","pileta","alberca","pozo"],
+ ["presion","hidrolavadora","karcher","hidrolimpiadora","a presion"],
+ ["porche","terraza","patio","frente","corredor","acera","vereda","entrada","balcon","garaje abierto","zaguan","jardin delantero"],
+ ["muebles","mueble","sillas","silla","sofa","mesa de patio","comoda","repisa","estante","estanteria"],
+ ["nieve","hielo","escarcha"],
+ ["picnic","dia de campo","paseo al aire libre"],
+ ["carpa","tienda de campana","campana","acampar","camping","acampada"],
+ ["gimnasio","pesas","mancuernas","gym","maquinas de ejercicio"],
+ ["llantas","llanta","caucho","cauchos","goma","gomas","neumatico","neumaticos","rueda","ruedas","pinchazo","ponchada","espichado","inflar","cambiar caucho","gato hidraulico"],
+ ["mecanica","aceite","motor","frenos","bateria","bujias","mecanico","cambio de aceite","refrigerante","mantenimiento del carro"],
+ ["gasolina","nafta","bencina","combustible","tanquear","surtidor","gasolinera","estacion de servicio","grifo de gasolina","echar gasolina","cargar nafta","diesel","gasoil"],
+ ["cava","hielera","cooler","conservadora","nevera portatil","termo"],
+ ["maletero","maleta","baul","cajuela","maletera","equipaje","maletas","cargar el carro"],
+ ["cargar","llevar","subir","meter","descargar","bajar"],
+ ["escaleras","escalera","segundo piso","planta alta","arriba","abajo"],
+ ["caja","cajas","empacar","empaquetar","paquete","encomienda","envio","embalar","cinta"],
+ ["garaje","garage","cochera","deposito","trastero","cuarto util","cuarto de corotos","almacen","bodega de la casa"],
+ ["filtro","filtro de aire","aire acondicionado","split","aire"],
+ ["ducha","alcachofa","regadera de ducha","cebolla","telefono de ducha","flor de la ducha","grifo de ducha"],
+ ["lampara","bombillo","foco","bombilla","ampolleta","luminaria","lamparita","plafon"],
+ ["cortinas","cortina","persianas","persiana","barra de cortina","rieles"],
+ ["pared","cuadro","cuadros","espejo","espejos","taladro","tarugos","chazos","soporte de tv","clavar","colgar cuadro"],
+ ["armar","ensamblar","montar","armado","instalar"],
+ ["reparar","arreglar","componer","cambiar","sustituir","reemplazar"],
+ ["navidad","navideno","navidena","arbolito","arbol de navidad","pesebre","nacimiento","adornos","luces navidenas","decoracion","decorar","adornar","decoraciones"],
+ ["perro","perrito","perrita","perros","chucho","firulais","cachorro","mascota","mascotas","lomito"],
+ ["gato","gata","gatos","michi","minino","arenero","arena","arena del gato","caja de arena"],
+ ["excremento","caca","popo","heces","popó"],
+ ["pasear","paseo","sacar al perro","sacar al perrito","sacar a pasear","sacar a la perrita","caminar al perro","pasearlo"],
+ ["alimentar","darle comida","perrarina","croquetas","comedero","pienso","agua de la mascota","dar de comer"],
+ ["mudanza","mudar","mudarse","trasteo","acarreo","flete"],
+ ["ensenar","enseñar","enseñame","repite","repetir","aprender"],
+ ["planchar","plancha","planchado"],
+ ["pintar","pintura","brocha","rodillo"],
+ ["manualidad","manualidades","artesania","tejer","coser","rosas eternas"],
+ ["ventanas","ventana","vidrios","vidrio","cristales","ventanales"],
+ ["polvo","sacudir","desempolvar"],
+ ["batidora","batir","licuadora","licuar","mezcladora","merengue","batidora de mano"],
+ ["lavavajillas","lavaloza","lavatrastes","maquina de lavar platos","lavavajilla"],
+ ["escritorio","oficina","computadora","laptop","papeles","mesa de trabajo","escritorios","compu","pc","computador","mesa de la compu"]
+];
+const FUERA=new Set("ventilador ventiladores abanico acuario pecera peces cucaracha cucarachas fumigar fumigacion insecticida ratones bebe bebes abuela abuelo abuelos enfermo enferma coser costura boton botones tejer bordar celular telefono tablet televisor tele internet wifi deberes estudiar maquillaje peinar peinarme cabello afeitar afeitarme bañarme banarme ducharme vender comprarme albañileria soldar electricidad cableado enchufe tomacorriente".split(" "));
+const GEN=new Set(["limpiar","ordenar","guardar","cargar","reparar","exterior","interior","armar"]);
+const STOP=new Set("pasarle pasar echarle echar ponerle poner darle dar hacerle quitarle meterle sacarle llenar llenarle juntar agua casa hogar limpia limpio limpias limpios sucio sucia sucios sucias toda todo todos todas bien rapido rapidito hoy mañana manana quiero quiere voy vamos a al el la los las lo de del un una unos unas por para mi mis tu su sus en y o que como donde puedo puede se con hacer hago esta este esto es son me te le les ya hay tarea tareas grabar grabo cual cuales sale aparece app minute favor porfa ayuda".split(" "));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const MAP=new Map(),FR=[];
+for(const g of SIN){const b=g[0];for(const w of g){const n=norm(w);if(n.includes(" "))FR.push([n,b]);else{const a=MAP.get(n)||new Set();a.add(b);MAP.set(n,a);}}}
+FR.sort((a,b)=>b[0].length-a[0].length);
+function tokens(q){
+  const nq=norm(q);let s=" "+nq+" ";const o=new Set();
+  for(const [f,b] of FR)if(s.includes(" "+f+" ")){o.add(b);s=s.replace(" "+f+" "," ");}
+  for(const w of s.split(" ")){if(!w||STOP.has(w))continue;
+    let set=MAP.get(w);
+    if(!set&&w.length>4&&w.endsWith("s"))set=MAP.get(w.slice(0,-1));
+    if(!set&&w.length>4&&w.endsWith("es"))set=MAP.get(w.slice(0,-2));
+    if(set)set.forEach(x=>o.add(x));else o.add("?"+w);}
+  if(o.has("cocinalugar")&&/nevera|hielera|cava|cooler/.test(nq)&&(o.has("cargar")||o.has("carro")||/playa|viaje|paseo|hielo/.test(nq))){o.delete("cocinalugar");o.add("cava");}
+  if(/fregar|fregona/.test(nq)&&o.has("piso"))o.add("trapear");
+  else if(/\bfreg/.test(nq))o.add("platos");
+  if(o.has("barrer")&&!o.has("porche")&&(o.has("cuarto")||o.has("piso")||o.has("bano")||o.has("cocinalugar")||/casa|sala/.test(nq))){o.add("barrerdentro");o.delete("barrer");}
+  if(o.has("gato")&&o.has("caja"))o.delete("caja");
+  {const ws=nq.split(" ");const f=ws.filter(w=>FUERA.has(w));
+   const cuidarNinos=/tarea del colegio|tareas del colegio|tarea de la escuela|hacer la tarea\b/.test(nq)||/\b(cuidar|vigilar|banar|bañar)\b.*\b(nino|ninos|nina|ninas|bebe|hijo|hijos)\b/.test(nq);
+   if(/\bmesa de la (compu|computadora)|escritorio/.test(nq))f.splice(0);
+   if(f.length||cuidarNinos){o.add("fuera");o.fueraPal=f[0]||"eso";}}
+  if((o.has("perro")||o.has("gato"))&&/\b(banar|bano|pelo|pelar|cortar|cortarle|peinar|unas|aseo|pulgas|garrapatas)\b/.test(nq)){o.add("mascotaaseo");o.delete("fuera");}
+  if(o.has("perro")&&/\bsacar\b/.test(nq))o.add("pasear");
+  if(o.has("pasear"))o.add("perro");
+  if(o.has("lampara")&&/bombill|foco|ampolleta/.test(nq)&&!/lampara|plafon|luminaria/.test(nq))o.add("bombillo");
+  if(o.has("filtro")&&!/filtro/.test(nq)&&/arregl|repar|limpi|carg|gas|no enfria|mantenimiento/.test(nq))o.add("airerepara");
+  if(o.has("cortinas")&&/\blav/.test(nq))o.add("lavarcortinas");
+  if(o.has("canales")&&/\btecho\b/.test(nq)&&!/canal|tejado|azotea|platabanda|hojas|afuera|exterior/.test(nq)&&/sala|cuarto|cocina|bano|telaran|ventilador|dentro|adentro|limpiar el techo|limpiar techo/.test(nq))o.add("techoadentro");
+  if((o.has("limpiar")||o.has("ordenar")||o.has("polvo"))&&!o.has("armar")&&!/armar|reparar|arreglar la pata|montar|ensamblar/.test(nq)){
+    if(/\bsala\b|living|\btv\b|televisor|television|recibo|comedor|biblioteca/.test(nq)){o.delete("muebles");o.delete("mesa");o.add("sala");}
+    else if(o.has("muebles")&&!o.has("porche")&&!o.has("cuarto")){o.delete("muebles");o.add("sala");}
+  }
+  if((o.has("perro")||o.has("gato"))&&/comida|comer|agua|perrarina|croqueta/.test(nq))o.add("alimentar");
+  if(o.has("perro")||o.has("gato"))o.delete("cocinar");
+  if(o.has("escritorio"))o.delete("mesa");
+  if(o.has("amano")&&!o.has("ropa")&&!o.has("platos"))o.delete("amano");
+  if(o.has("amano")&&o.has("platos"))o.delete("amano");
+  if(o.has("guardar")&&o.has("platos"))o.delete("limpiar");
+  if(o.has("pared")){o.delete("colgar");o.add("cortinas");}
+  if(o.has("reparar")&&(o.has("ducha")||o.has("lampara"))){o.delete("bano");o.add("lampara");}
+  if((o.has("guardar")||o.has("ordenar"))&&o.has("compras")){o.add("guardarcompra");o.delete("compras");}
+  return o;
+}
+const TK=T.map(t=>{const k=t.k.split(" ");return{t,kw:new Set(k),core:k[0],tw:new Set(norm(t.t).split(" "))}});
+function buscar(q){
+  const qs=tokens(q),res=[];
+  const raras=[...qs].filter(x=>x[0]==="?"&&x.length>4);
+  for(const o of TK){let sc=0,sp=0,usa=0;
+    for(const x of qs){const g=GEN.has(x);let v=0;
+      if(o.core===x)v=g?1:3;else if(o.kw.has(x))v=g?.5:1.5;else if(x[0]==="?"&&o.tw.has(x.slice(1))){v=2;usa++;}
+      sc+=v;if(!g)sp+=v;}
+    if(sc>0)res.push({t:o.t,sc,sp,sobran:raras.length-usa});}
+  res.sort((a,b)=>b.sc-a.sc);
+  const top=res.find(r=>r.sc>=1.5);
+  /* seguro: la mejor tarea coincide en algo concreto (no solo "limpiar", "ordenar"...) y no quedan palabras sin entender */
+  const seguro=!!top&&top.sp>=3;
+  return{seguro,raras:raras.map(x=>x.slice(1)),res:res.filter(r=>r.sc>=1.5).slice(0,4),fueraPal:qs.fueraPal,notas:NOTAS.filter(n=>qs.has(n.k)&&!(n.k==="planchar"&&qs.has("doblar"))&&!(n.k==="fuera"&&[...qs].some(k=>k!=="fuera"&&k!=="mascotaaseo"&&NOTAS.some(m=>m.k===k))))};
+}
+
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const out=$("out");
+const ICO={ok:'<svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="11" fill="#15803d"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ flecha:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg>',
+ star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 6 6.5.8-4.8 4.5 1.2 6.5L12 17.2l-5.8 3.2 1.2-6.5L2.6 9.4l6.5-.8z"/></svg>'};
+const RAP=[["Lavar el carro","lavar el carro"],["Colgar la ropa","colgar la ropa"],["Lavar platos","lavar platos"],["Cocinar","cocinar"],["Lavar ropa a mano","lavar ropa a mano"],["Limpiar el baño","limpiar el baño"],["Ordenar el cuarto","ordenar el cuarto"],["Lavar zapatos","lavar zapatos"]];
+
+const SVG={
+ lista:'<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><rect x="9" y="6" width="36" height="44" rx="8" fill="#fff"/><rect x="19" y="2" width="16" height="9" rx="4" fill="#17183B"/><path d="m16 22 4 4 7-8M16 37l4 4 7-8" fill="none" stroke="#22C55E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 24h8M32 39h8" stroke="#17183B" stroke-width="4" stroke-linecap="round"/></svg>',
+ cal:'<svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><rect x="5" y="9" width="44" height="40" rx="9" fill="#fff"/><rect x="5" y="9" width="44" height="13" rx="6" fill="#17183B"/><rect x="14" y="4" width="6" height="11" rx="3" fill="#17183B"/><rect x="34" y="4" width="6" height="11" rx="3" fill="#17183B"/><circle cx="27" cy="35" r="9" fill="#FFC93C"/><path d="M27 30v10M24 32.5h4.5a2 2 0 0 1 0 4h-3a2 2 0 0 0 0 4H30" fill="none" stroke="#17183B" stroke-width="2" stroke-linecap="round"/></svg>',
+ atras:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg>'};
+function inicio(){
+  out.innerHTML=`<div class="atajos">
+    <button type="button" class="atajo a1" data-vista="plan">${SVG.lista}<div><b>¿Qué grabo hoy?</b><span>Marca lo que tienes en casa y te armo tu lista de videos</span></div></button>
+    <button type="button" class="atajo a2" data-vista="cobro">${SVG.cal}<div><b>¿Cuándo cobro?</b><span>Toca el día que grabaste y te digo la fecha de pago</span></div></button>
+  </div>
+  <section class="tend"><h2>O toca una de estas</h2><p>Las tareas que más se buscan</p>
+   <div class="mecate"><div class="prendas">${RAP.map(([l,q],i)=>`<button type="button" class="prenda c${i%4+1}" data-q="${esc(q)}">${esc(l)}</button>`).join("")}</div></div></section>`;
+}
+
+/* ===== ¿Qué grabo hoy? ===== */
+const OPC=[
+ ["platos","Platos sucios",["platos","utensilios"]],
+ ["cocinar","Voy a cocinar",["cocinar"]],
+ ["cocina","Cocina desordenada",["cocinalimpia"]],
+ ["compra","Compras para guardar",["compra"]],
+ ["lavadora","Ropa sucia y tengo lavadora",["lavadora","doblar"]],
+ ["amano","Ropa para lavar a mano",["amano","doblar"]],
+ ["doblar","Ropa limpia para doblar",["doblar"]],
+ ["zapatos","Zapatos sucios",["zapatos"]],
+ ["cuarto","Cuarto desordenado",["recoger","dormitorio"]],
+ ["cama","Sábanas para cambiar",["sabanas"]],
+ ["bano","Baño sucio",["bano"]],
+ ["aspira","Tengo aspiradora",["aspirado"]],
+ ["basura","Basura llena",["basura"]],
+ ["carro","Carro sucio",["lavacarro"]],
+ ["plantas","Plantas o jardín",["plantas","jardin"]],
+ ["patio","Patio o porche",["porche","patio"]],
+ ["mascota","Tengo mascota",["alimentar","paseo"]],
+ ["escritorio","Escritorio desordenado",["escritorio"]],
+ ["garaje","Garaje o depósito",["garaje"]],
+ ["cafe","Hacer café o jugo",["bebidas"]]
+];
+/* orden sugerido del día: la lavadora primero (trabaja sola mientras haces lo demás) */
+const ORDEN={lavadora:5,alimentar:8,amano:10,bebidas:12,cocinar:20,compra:25,platos:30,utensilios:32,cocinalimpia:35,recoger:40,dormitorio:42,sabanas:44,aspirado:46,bano:50,zapatos:55,escritorio:58,garaje:60,lavacarro:65,plantas:70,jardin:72,porche:74,patio:76,paseo:80,doblar:90,basura:95};
+const CUANDO={lavadora:"Hazla primero: la máquina lava sola mientras grabas lo demás",doblar:"Cuando la ropa ya esté lista",utensilios:"Cuando los platos ya estén secos",basura:"Para cerrar el día",platos:"Después de cocinar o comer"};
+let marcadas=new Set(),hechos=new Set(),tarifa="";
+try{const g=JSON.parse(localStorage.getItem("plan")||"{}");marcadas=new Set(g.m||[]);hechos=new Set(g.h||[]);tarifa=g.t||"";}catch(_){}
+const guarda=()=>{try{localStorage.setItem("plan",JSON.stringify({m:[...marcadas],h:[...hechos],t:tarifa}))}catch(_){}};
+const atras=`<button type="button" class="volver" data-ini>${SVG.atras}Volver al inicio</button>`;
+
+function vistaPlan(){
+  out.innerHTML=`<section class="vista">${atras}
+   <h2 class="tit">¿Qué grabo hoy?</h2>
+   <p class="intro">Toca todo lo que tienes en tu casa hoy. Te armo la lista de videos en el mejor orden.</p>
+   <div class="paso-g"><span class="num">1</span>¿Qué tienes hoy?</div>
+   <div class="cosas">${OPC.map(([k,l])=>`<button type="button" class="cosa" data-cosa="${k}" aria-pressed="${marcadas.has(k)}">${esc(l)}</button>`).join("")}</div>
+   <div class="fijo"><button type="button" class="grande" id="armar" ${marcadas.size?"":"disabled"}>${marcadas.size?`Armar mi lista (${marcadas.size})`:"Toca al menos una"}</button></div>
+   ${atras}
+  </section>`;
+}
+function tareasPlan(){
+  const ids=new Set();OPC.forEach(([k,,ts])=>{if(marcadas.has(k))ts.forEach(t=>ids.add(t))});
+  return [...ids].sort((a,b)=>(ORDEN[a]||50)-(ORDEN[b]||50)).map(id=>T.find(t=>t.id===id));
+}
+function hm(min){const h=Math.floor(min/60),m=min%60;return h?`${h} h${m?` ${m} min`:""}`:`${m} min`;}
+function vistaLista(){
+  const ts=tareasPlan();
+  const total=ts.reduce((a,t)=>a+(t.m||0),0),sinT=ts.some(t=>!t.m);
+  out.innerHTML=`<section class="vista">
+   <div class="barra">${atras}<button type="button" class="volver" data-vista="plan">Cambiar lo que marqué</button></div>
+   <h2 class="tit">Tu lista de hoy</h2>
+   <div class="resumen"><b class="n">${ts.length} ${ts.length===1?"video":"videos"}</b>
+    <p>Hasta <b>${hm(total)}</b> de grabación${sinT?" (más las tareas sin tiempo marcado)":""}, si haces cada video completo.</p>
+    <label class="gana">Si sabes cuánto te pagan por hora, escríbelo: <input id="tarifa" inputmode="decimal" placeholder="0,00" value="${esc(tarifa)}" aria-label="Pago por hora"> <b id="calc"></b></label>
+   </div>
+   <p class="consejo">Ve de arriba hacia abajo. Toca <b>«Listo»</b> cuando termines cada video. Si una tarea no te aparece en Minute, sáltala y sigue con la próxima.</p>
+   <ol class="plan">${ts.map((t,i)=>`<li class="vid${hechos.has(t.id)?" hecho":""}" data-vid="${t.id}">
+     <div class="vid-top"><span class="num">${i+1}</span><div><h3>${esc(t.t)}</h3>${CUANDO[t.id]?`<span class="cuando">${esc(CUANDO[t.id])}</span>`:""}</div></div>
+     <div class="meta"><span>${esc(CATS[t.c])}</span><span>${t.m?`hasta ${t.m} min`:"tiempo: lo dice la tarea"}</span></div>
+     <p>${esc(t.d)}</p>
+     ${t.r?`<p class="dato ojo">${esc(t.r)}</p>`:""}
+     <div class="vid-bot"><button type="button" class="listo" data-listo="${t.id}">${hechos.has(t.id)?"✓ Listo":"Listo"}</button>
+      <details><summary>¿Dónde está en Minute?</summary><div class="mini">
+       <div><span>1. Toca el botón de filtro</span><img src="img/paso_filtro.jpg" alt="Botón de filtro" loading="lazy"></div>
+       <div><span>2. Toca «${esc(CATS[t.c])}»</span><img src="img/chip_${t.c}.jpg" alt="Grupo resaltado" loading="lazy"></div>
+       <div><span>3. Toca la tarea en verde</span><img src="img/t/${t.id}.jpg" alt="Tarea resaltada" loading="lazy"></div>
+      </div></details></div>
+    </li>`).join("")}</ol>
+   <div class="acciones" style="margin-top:20px"><button type="button" class="btn2" data-ini>Volver al inicio</button><button type="button" class="btn2" id="nuevaLista">Borrar y armar otra lista</button></div>
+  </section>`;
+  const calc=()=>{const v=parseFloat(String($("tarifa").value).replace(",","."));tarifa=$("tarifa").value;guarda();
+    $("calc").textContent=v>0?`≈ ${(v*total/60).toFixed(2).replace(".",",")} si te aceptan todo`:"";};
+  $("tarifa").addEventListener("input",calc);calc();
+}
+
+/* ===== ¿Cuándo cobro? ===== */
+const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIA=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const fecha=d=>`${DIA[d.getDay()]} ${d.getDate()} de ${MES[d.getMonth()]}`;
+const corta=d=>`${d.getDate()} de ${MES[d.getMonth()]}`;
+const mas=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x;};
+function diaPago(acept){ /* primer 5 o 20 posterior al día en que aceptan */
+  let y=acept.getFullYear(),m=acept.getMonth();
+  for(let i=0;i<4;i++){for(const d of[5,20]){const p=new Date(y,m,d);if(p>acept)return p;}m++;if(m>11){m=0;y++;}}
+}
+const hoy0=()=>{const d=new Date();d.setHours(12,0,0,0);return d;};
+let diaSel="hoy";
+function vistaCobro(){
+  const hoy=hoy0(),iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const p1=diaPago(mas(hoy,-1)),p2=diaPago(mas(p1,0)),p3=diaPago(mas(p2,0));
+  out.innerHTML=`<section class="vista">${atras}
+   <h2 class="tit">¿Cuándo cobro?</h2>
+   <p class="intro">Toca el día en que grabaste tus videos.</p>
+   <div class="dias">
+    <button type="button" class="dia" data-dia="hoy" aria-pressed="${diaSel==="hoy"}">Hoy</button>
+    <button type="button" class="dia" data-dia="ayer" aria-pressed="${diaSel==="ayer"}">Ayer</button>
+   </div>
+   <label class="otrodia">Otro día: <input type="date" id="fgrab" max="${iso(hoy)}"></label>
+   <div id="resPago"></div>
+   <p style="margin:18px 0 6px;font-weight:700">Próximos días de pago</p>
+   <div class="prox"><span>${corta(p1)}</span><span>${corta(p2)}</span><span>${corta(p3)}</span></div>
+   <p class="fuente">Cálculo aproximado según el anuncio del grupo del 9 de diciembre de 2026: se paga los días 5 y 20, y los videos tardan unos 3 o 4 días en revisarse. Confirma siempre en tu dashboard.</p>
+   ${atras}
+  </section>`;
+  $("fgrab").addEventListener("change",()=>{const v=$("fgrab").value;if(!v)return;const [y,m,d]=v.split("-").map(Number);diaSel="otro";marcaDias();calcPago(new Date(y,m-1,d,12));});
+  calcPago(diaSel==="ayer"?mas(hoy,-1):hoy);
+}
+function marcaDias(){out.querySelectorAll(".dia").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dia===diaSel));}
+function calcPago(g){
+  const rapido=diaPago(mas(g,3)),lento=diaPago(mas(g,4));
+  if(lento<hoy0()){$("resPago").innerHTML=`<div class="pago"><p class="lbl">Grabaste el ${esc(fecha(g))}. Ese pago ya debió llegar el</p><b class="f">${esc(fecha(lento))}</b><p>Si no lo ves, revisa en tu dashboard si los videos quedaron aceptados.</p></div>`;return;}
+  $("resPago").innerHTML=`<div class="pago"><p class="lbl">Grabaste el ${esc(fecha(g))}. Lo más seguro es que cobres el</p>
+   <b class="f">${esc(fecha(lento))}</b>
+   <p>Los videos tardan unos 3 o 4 días en revisarse. Se pagan el siguiente día de pago (5 o 20) después de que te los aceptan.</p>
+   ${+rapido!==+lento?`<p>Si te los revisan rápido, podría ser antes: el <b>${esc(fecha(rapido))}</b>.</p>`:""}</div>`;
+}
+
+function tarjeta(t){
+  const c=CATS[t.c];
+  return `<article class="ans">
+   <p class="lbl">Tu tarea es</p>
+   <h2>${esc(t.t)}</h2>
+   <span class="grupo">${ICO.ok}${esc(c)}</span>
+   <div class="datos">
+    ${t.x?`<div class="dato ojo">Necesitas a otra persona contigo.</div>`:""}
+    <div class="dato">${t.m?`Cada video: <b>máximo ${t.m} minutos</b>`:"El tiempo máximo lo dice la tarea al abrirla"}</div>
+    <div class="dato">${esc(t.d)}</div>
+    ${t.r?`<div class="dato ojo">${esc(t.r)}</div>`:""}
+   </div>
+   <ol class="pasos">
+    <li><span class="paso"><span class="num">1</span>En Minute, toca el botón de filtro</span><img src="img/paso_filtro.jpg" alt="Botón de filtro resaltado en verde, al lado de Buscar tareas" loading="lazy" width="400" height="400"></li>
+    <li><span class="paso"><span class="num">2</span>Toca «${esc(c)}»</span><img src="img/chip_${t.c}.jpg" alt="Grupo ${esc(c)} resaltado en verde" loading="lazy" width="400" height="400"></li>
+    <li><span class="paso"><span class="num">3</span>Toca la tarea en verde y luego «iniciar tarea»</span><img src="img/t/${t.id}.jpg" alt="Tarea ${esc(t.t)} resaltada en verde" loading="lazy" width="400" height="828"></li>
+   </ol>
+  </article>`;
+}
+function otras(list,titulo){
+  if(!list.length)return"";
+  return `<section class="otras"><h3>${titulo}</h3>${list.map(t=>`<button type="button" class="alt" data-id="${t.id}"><span>${esc(t.t)}<small>${esc(CATS[t.c])}</small></span>${ICO.flecha}</button>`).join("")}</section>`;
+}
+const acciones=`<div class="acciones"><button type="button" class="btn2" data-ini>Volver al inicio</button><button type="button" class="btn2" data-home>Buscar otra cosa</button><button type="button" class="btn2" data-falta>No es lo que buscaba</button></div>`;
+const avisar=q=>`<button type="button" class="enviar avisa" data-falta>Avisar que falta «${esc(q.length>40?q.slice(0,40)+"…":q)}»</button>`;
+function prepBuzon(q){$("falta").value=q;$("buzonOk").hidden=true;$("buzonForm").hidden=false;}
+function mostrar(q){
+  if(!q.trim()){inicio();return;}
+  const {res,notas,seguro,fueraPal}=buscar(q);let h="";
+  if(notas.length){
+    for(const n of notas){const p=n.k==="fuera"&&fueraPal&&fueraPal!=="eso"?`No hay ninguna tarea de la app para «${fueraPal}». Mejor no lo grabes: no te lo pagarían.`:n.p;
+      h+=`<div class="vacio no"><h2>${esc(n.h)}</h2><p>${esc(p)}</p>${avisar(q)}<small>Si crees que sí existe en tu app, avísanos y lo revisamos.</small></div>`;}
+    h+=otras([...new Set(notas.flatMap(n=>n.rel))].map(id=>T.find(t=>t.id===id)),"Estas sí existen");
+    prepBuzon(q);
+  }else if(!res.length){
+    h=`<div class="vacio no"><h2>No la encontré</h2><p>No reconozco esa tarea. Puede que no exista en Minute, o que la escribiste con otras palabras. Prueba con palabras simples como «lavar», «ordenar» o «guardar».</p>${avisar(q)}</div>`;
+    prepBuzon(q);
+  }else if(!seguro){
+    h=`<div class="vacio duda"><h2>No estoy seguro</h2><p>No encontré una tarea que sea justo eso. Antes de grabar, revisa si alguna de estas es lo que vas a hacer. Si ninguna es, no la grabes y avísanos.</p></div>`+otras(res.map(r=>r.t),"Lo más parecido")+`<div class="vacio duda2">${avisar(q)}</div>`;
+    prepBuzon(q);
+  }else{
+    h=tarjeta(res[0].t)+otras(res.slice(1).map(r=>r.t),"¿No es esta? Mira estas");
+  }
+  out.innerHTML=atras+h+acciones;
+}
+function ver(id){const t=T.find(x=>x.id===id);if(!t){inicio();return;}out.innerHTML=atras+tarjeta(t)+acciones;}
+
+$("lista").innerHTML=Object.entries(CATS).map(([k,n])=>`<div class="gr"><h3>${esc(n)}</h3>${T.filter(t=>t.c===k).map(t=>`<button type="button" data-id="${t.id}">${esc(t.t)}</button>`).join("")}</div>`).join("");
+
+/* ===== Navegación =====
+   Cada pantalla tiene su nombre (#plan, #lista, #cobro, #resultado, #tarea-xxx).
+   Así el botón «atrás» del teléfono vuelve a la pantalla anterior en vez de cerrar la guía. */
+let ultimaQ="",dlgAbierto=null;
+function pinta(v,arg){
+  if(v==="res"&&!arg)v="inicio";
+  if(v==="lista"&&!marcadas.size)v="plan";
+  if(v==="tarea"&&!T.some(t=>t.id===arg))v="inicio";
+  if(v==="inicio")inicio();
+  else if(v==="res"){ultimaQ=arg;mostrar(arg);}
+  else if(v==="tarea")ver(arg);
+  else if(v==="plan")vistaPlan();
+  else if(v==="lista")vistaLista();
+  else if(v==="cobro")vistaCobro();
+  return v;
+}
+const hashDe=(v,arg)=>({inicio:"",res:"resultado",tarea:"tarea-"+arg,plan:"plan",lista:"lista",cobro:"cobro"})[v]||"";
+function ir(v,arg,{reemplazar=false,subir=true}={}){
+  v=pinta(v,arg);
+  const h=hashDe(v,arg),url=h?"#"+h:location.pathname+location.search;
+  try{(reemplazar?history.replaceState:history.pushState).call(history,{v,arg},"",url);}catch(_){}
+  if(subir){if(v==="inicio")scrollTo({top:0,behavior:"smooth"});else out.scrollIntoView({behavior:"smooth"});}
+}
+function desdeHash(){
+  const h=location.hash.slice(1);
+  if(h.startsWith("tarea-"))return["tarea",h.slice(6)];
+  if(["plan","lista","cobro"].includes(h))return[h,null];
+  if(h==="resultado"&&ultimaQ)return["res",ultimaQ];
+  return["inicio",null];
+}
+addEventListener("popstate",e=>{
+  if(dlgAbierto){const d=dlgAbierto;dlgAbierto=null;if(d.open){if(d.id==="bien")ls.set("bienvenida","1");d.close();}return;}
+  const st=e.state&&e.state.v?[e.state.v,e.state.arg]:desdeHash();
+  const v=pinta(st[0],st[1]);
+  if(v==="inicio")scrollTo({top:0});else out.scrollIntoView();
+});
+
+const alBorrar=()=>{if(!$("q").value.trim())ir("inicio",null,{reemplazar:true,subir:false});};
+$("q").addEventListener("input",alBorrar);
+$("q").addEventListener("search",alBorrar);
+$("f").addEventListener("submit",e=>{e.preventDefault();const q=$("q").value.trim();$("q").blur();if(q)ir("res",q);else{ir("inicio",null,{reemplazar:true});$("q").focus();}});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.closest("dialog"))return;
+  if(b.dataset.q){$("q").value=b.dataset.q;ir("res",b.dataset.q);}
+  else if(b.dataset.id)ir("tarea",b.dataset.id);
+  else if(b.dataset.vista)ir(b.dataset.vista);
+  else if(b.dataset.cosa){const k=b.dataset.cosa;marcadas.has(k)?marcadas.delete(k):marcadas.add(k);b.setAttribute("aria-pressed",marcadas.has(k));guarda();const a=$("armar");a.disabled=!marcadas.size;a.textContent=marcadas.size?`Armar mi lista (${marcadas.size})`:"Toca al menos una";}
+  else if(b.id==="armar"){if(marcadas.size)ir("lista");}
+  else if(b.id==="nuevaLista"){marcadas.clear();hechos.clear();guarda();ir("plan");}
+  else if(b.dataset.listo){const id=b.dataset.listo;hechos.has(id)?hechos.delete(id):hechos.add(id);guarda();const li=b.closest(".vid");li.classList.toggle("hecho",hechos.has(id));b.textContent=hechos.has(id)?"✓ Listo":"Listo";}
+  else if(b.dataset.dia){diaSel=b.dataset.dia;marcaDias();$("fgrab").value="";const h=hoy0();calcPago(diaSel==="ayer"?mas(h,-1):h);}
+  else if("ini" in b.dataset){$("q").value="";ir("inicio");}
+  else if("home" in b.dataset){$("q").value="";ir("inicio");setTimeout(()=>$("q").focus({preventScroll:true}),350);}
+  else if("falta" in b.dataset){if(!$("falta").value)$("falta").value=$("q").value;$("buzonOk").hidden=true;$("buzonForm").hidden=false;$("buzon").scrollIntoView({behavior:"smooth",block:"center"});$("falta").focus({preventScroll:true});}
+});
+
+/* buzón de tareas que faltan */
+$("envFalta").addEventListener("click",()=>{
+  const v=$("falta").value.trim();
+  if(!v){$("falta").focus();return;}
+  $("buzonTxt").textContent=`Gracias. Revisaremos «${v}» para agregarlo a la guía.`;
+  $("buzonForm").hidden=true;$("buzonOk").hidden=false;$("falta").value="";
+});
+$("otraFalta").addEventListener("click",()=>{$("buzonOk").hidden=true;$("buzonForm").hidden=false;$("falta").focus();});
+
+/* reseña */
+let estrellas=0;
+$("est").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="false" aria-label="${n} de 5" data-s="${n}">${ICO.star}</button>`).join("");
+const pintaEst=()=>$("est").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",+b.dataset.s<=estrellas);b.setAttribute("aria-checked",+b.dataset.s===estrellas)});
+$("est").addEventListener("click",e=>{const b=e.target.closest("button");if(b){estrellas=+b.dataset.s;pintaEst();}});
+$("envRes").addEventListener("click",()=>{
+  if(!estrellas){$("resmsg").textContent="Primero toca de 1 a 5 estrellas.";return;}
+  $("resForm").hidden=true;$("resOk").hidden=false;$("resmsg").textContent="Vista de prueba: por ahora no se guarda.";
+});
+$("otraRes").addEventListener("click",()=>{$("resOk").hidden=true;$("resForm").hidden=false;});
+
+addEventListener("claude:export",e=>e.detail.setRows("#out",T.map(t=>({"Tarea":t.t,"Grupo":CATS[t.c],"Máx. minutos":t.m||""}))));
+
+/* Dibujos simplificados de las pantallas del teléfono (iPhone y Android) para guiar la instalación.
+   Se usan dentro de la guía (index.html) y en el recorrido (recorrido.html). */
+const MKCSS=`
+.mk{position:relative;background:#f2f2f7;color:#111;border-radius:16px;overflow:hidden;font:15px/1.3 -apple-system,"Segoe UI",Roboto,sans-serif;text-align:start}
+.mk *{box-sizing:border-box}
+.mk .hl{position:relative;outline:4px solid #22C55E;outline-offset:2px;border-radius:12px;z-index:1}
+.mk .dedo{position:absolute;width:30px;height:30px;border-radius:50%;background:rgba(34,197,94,.35);border:3px solid #22C55E;right:-8px;bottom:-10px;animation:toque 1.4s ease-in-out infinite;pointer-events:none}
+@keyframes toque{50%{transform:scale(.7);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.mk .dedo{animation:none}}
+.mk-web{background:#fff;height:150px;padding:14px;color:#888}
+.mk-web b{display:block;height:14px;border-radius:7px;background:#e6e6ee;margin:10px 0}
+.mk-iosbar{display:flex;align-items:center;gap:10px;padding:12px}
+.mk-c{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.mk-url{flex:1;height:40px;border-radius:20px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;color:#333;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.mk-menu{margin:10px 12px 12px auto;width:78%;background:#fff;border-radius:16px;padding:6px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.mk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:10px;font-size:15px}
+.mk-row+.mk-row{border-top:1px solid #eee}
+.mk-ico{width:22px;height:22px;flex:none}
+.mk-sheet{background:#fff;margin-top:8px;border-radius:16px 16px 0 0;padding:12px}
+.mk-people{display:flex;gap:12px;margin-bottom:10px}
+.mk-people i{width:44px;height:44px;border-radius:50%;background:#dcdce4;display:block}
+.mk-list{background:#f2f2f7;border-radius:12px;padding:2px 6px}
+.mk-add{background:#fff}
+.mk-addh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #eee;font-size:15px}
+.mk-addh b{font-weight:700}
+.mk-addh .azul{color:#0a66ff}
+.mk-addb{display:flex;gap:12px;align-items:center;padding:14px}
+.mk-addb img{width:56px;height:56px;border-radius:13px}
+.mk-addb span{flex:1;border-bottom:1px solid #ddd;padding:6px 0;font-size:16px}
+.mk-tog{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 16px;font-size:15px}
+.mk-tog i{width:44px;height:26px;border-radius:13px;background:#34c759;position:relative;display:block}
+.mk-tog i::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.mk-chrome{display:flex;align-items:center;gap:8px;background:#fff;padding:10px 10px;border-bottom:1px solid #e5e5e5}
+.mk-chrome .mk-url{height:36px;background:#f1f3f4;box-shadow:none;justify-content:flex-start;padding-left:14px}
+.mk-dots{width:36px;height:36px;display:grid;place-items:center;font-size:22px;font-weight:700;border-radius:50%}
+.mk-dlg{margin:18px 16px;background:#fff;border-radius:20px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.mk-dlg h4{margin:0 0 12px;font-size:18px}
+.mk-dlg .app{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.mk-dlg .app img{width:48px;height:48px;border-radius:12px}
+.mk-btns{display:flex;justify-content:flex-end;gap:16px;font-weight:700;color:#1a73e8}
+.mk-btns span{padding:8px 12px}
+.mk-home{min-height:520px;align-content:start;background:linear-gradient(160deg,#6a7bd8,#b58ad8);padding:22px 16px 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 10px}
+.mk-app{display:grid;justify-items:center;gap:4px;color:#fff;font-size:11px;text-align:center}
+.mk-app i{width:52px;height:52px;border-radius:13px;background:rgba(255,255,255,.55);display:block}
+.mk-app img{width:52px;height:52px;border-radius:13px;display:block}
+.mk-chat{background:#efe7dd;padding:0 0 12px;min-height:300px}
+.mk-chath{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 12px;border-bottom:1px solid #e5e5e5;font-weight:700}
+.mk-chath i{width:34px;height:34px;border-radius:50%;background:#cfd8dc;display:block}
+.mk-chath small{display:block;font-weight:400;color:#777;font-size:12px}
+.mk-msg{margin:12px 12px 0 auto;max-width:86%;background:#d9fdd3;border-radius:12px 4px 12px 12px;padding:6px;font-size:14px}
+.mk-msg.in{margin-left:12px;margin-right:auto;background:#fff;border-radius:4px 12px 12px 12px}
+.mk-prev{display:flex;gap:8px;background:rgba(0,0,0,.05);border-radius:8px;padding:6px;margin-bottom:6px}
+.mk-prev img{width:46px;height:46px;border-radius:8px;flex:none}
+.mk-prev b{display:block;font-size:13.5px}
+.mk-prev small{color:#555;font-size:12px}
+.mk-msg p{margin:4px 4px 2px}
+.mk-msg .lnk{color:#0a66ff;text-decoration:underline}
+.mk-vid{height:110px;border-radius:8px;background:#2B3FBF;display:grid;place-items:center;color:#fff;font-weight:700;margin-bottom:4px}
+.mk-vid span{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center;font-size:20px}
+.mk-tool{background:#fff}
+.mk-th{background:#2B3FBF;color:#fff;padding:14px 14px 16px}
+.mk-th b{display:block;font:800 22px/1.05 "Baloo 2",sans-serif}
+.mk-th span{display:block;background:#fff;color:#888;border-radius:12px;padding:10px;margin-top:10px;font-size:14px}
+.mk-ban{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFC93C;color:#17183B;padding:10px 12px;font-weight:700;font-size:14px}
+.mk-ban em{font-style:normal;background:#17183B;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px}
+.mk-tb{padding:12px 14px;display:grid;gap:8px}
+.mk-tb i{display:block;height:48px;border-radius:14px}
+`;
+const MKSVG={
+ share:'<svg class="mk-ico" viewBox="0 0 24 24" fill="none" stroke="#0a66ff" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5v10h14V11h-1"/></svg>',
+ plus:'<svg class="mk-ico" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+ copy:'<svg class="mk-ico" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+ star:'<svg class="mk-ico" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+ book:'<svg class="mk-ico" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg>'
+};
+const DEDO='<span class="dedo" aria-hidden="true"></span>';
+const ICON_SRC="apple-touch-icon.png";
+const MK={
+ iosDots:()=>`<div class="mk"><div class="mk-web"><b style="width:70%"></b><b></b><b style="width:50%"></b></div><div class="mk-iosbar"><span class="mk-c">‹</span><span class="mk-url">luisgdr55.github.io/mis-tareas</span><span class="mk-c hl">···${DEDO}</span></div></div>`,
+ iosMenu:()=>`<div class="mk"><div class="mk-menu"><div class="mk-row">Agregar a favoritos ${MKSVG.book}</div><div class="mk-row hl">Compartir ${MKSVG.share}${DEDO}</div><div class="mk-row">Nueva pestaña ${MKSVG.plus}</div></div><div class="mk-iosbar"><span class="mk-c">‹</span><span class="mk-url">luisgdr55.github.io/mis-tareas</span><span class="mk-c">···</span></div></div>`,
+ iosShare:()=>`<div class="mk"><div class="mk-sheet"><div class="mk-people"><i></i><i></i><i></i><i></i></div><div class="mk-list"><div class="mk-row">Copiar ${MKSVG.copy}</div><div class="mk-row">Agregar a favoritos ${MKSVG.star}</div><div class="mk-row hl">Agregar a pantalla de inicio ${MKSVG.plus}${DEDO}</div></div></div></div>`,
+ iosAdd:()=>`<div class="mk mk-add"><div class="mk-addh"><span class="azul">Cancelar</span><b>Agregar a inicio</b><span class="azul hl" style="padding:2px 6px">Agregar${DEDO}</span></div><div class="mk-addb"><img src="${ICON_SRC}" alt=""><span>Mis Tareas</span></div><div class="mk-tog">Abrir como app web <i></i></div></div>`,
+ andMenu:()=>`<div class="mk"><div class="mk-chrome"><span class="mk-url">luisgdr55.github.io/mis-tareas</span><span class="mk-dots hl">⋮${DEDO}</span></div><div class="mk-web" style="height:120px"><b style="width:70%"></b><b></b></div></div>`,
+ andList:()=>`<div class="mk"><div class="mk-menu" style="margin-top:12px"><div class="mk-row">Nueva pestaña</div><div class="mk-row">Historial</div><div class="mk-row hl">Agregar a la pantalla principal${DEDO}</div><div class="mk-row">Compartir…</div></div></div>`,
+ andDlg:()=>`<div class="mk" style="background:#d7d9df"><div class="mk-dlg"><h4>¿Instalar la app?</h4><div class="app"><img src="${ICON_SRC}" alt=""><div><b>Mis Tareas</b><br><small>luisgdr55.github.io/mis-tareas</small></div></div><div class="mk-btns"><span>Cancelar</span><span class="hl">Instalar${DEDO}</span></div></div></div>`,
+ home:()=>`<div class="mk"><div class="mk-home">${Array.from({length:10},()=>`<div class="mk-app"><i></i>App</div>`).join("")}<div class="mk-app"><span class="hl" style="border-radius:13px"><img src="${ICON_SRC}" alt="">${DEDO}</span>Mis Tareas</div></div></div>`,
+ chat:()=>`<div class="mk mk-chat"><div class="mk-chath"><i></i><div>Grupo de trabajo<small>Luis</small></div></div>
+  <div class="mk-msg in"><div class="mk-vid"><span>▶</span></div><p>Mira este video de 30 segundos</p></div>
+  <div class="mk-msg in"><div class="mk-prev"><img src="${ICON_SRC}" alt=""><div><b>¿Dónde está mi tarea?</b><small>Guía para ubicar tareas, qué grabar hoy y cuándo cobras</small></div></div>
+  <p>Guía para ubicar tareas en Minute, saber qué grabar hoy y cuándo cobras.</p><p>Ábrela aquí: <span class="lnk hl">luisgdr55.github.io/mis-tareas${DEDO}</span></p><p>Ponla en tu pantalla de inicio y funciona hasta sin internet.</p><p style="color:#666">Hecha por un usuario, no es oficial.</p></div></div>`,
+ tool:(ban)=>`<div class="mk mk-tool"><div class="mk-th"><b>¿Qué vas a hacer hoy?</b><span>Ej: lavar el carro</span></div>${ban?`<div class="mk-ban${ban==="hl"?" hl":""}">Ponla en tu pantalla de inicio <em>Cómo hacerlo</em>${ban==="hl"?DEDO:""}</div>`:""}<div class="mk-tb"><i style="background:#FFC93C"></i><i style="background:#9EE8B9"></i></div></div>`
+};
+/* Pantallas de bienvenida (se ven una sola vez al abrir la herramienta) */
+const BIENV=[
+ {t:"Encuentra tu tarea",p:"Escribe lo que vas a hacer, como lo dices tú, y te muestro en qué parte de Minute está.",
+  img:'<svg viewBox="0 0 220 150" width="220" height="150" aria-hidden="true"><rect x="10" y="14" width="200" height="40" rx="14" fill="#fff"/><circle cx="34" cy="34" r="8" fill="none" stroke="#7A7FA8" stroke-width="3"/><path d="m40 40 6 6" stroke="#7A7FA8" stroke-width="3" stroke-linecap="round"/><rect x="54" y="28" width="90" height="12" rx="6" fill="#C9CFFF"/><rect x="10" y="70" width="200" height="66" rx="16" fill="#1C1E40"/><rect x="16" y="76" width="188" height="54" rx="12" fill="none" stroke="#22C55E" stroke-width="5"/><rect x="28" y="90" width="110" height="10" rx="5" fill="#fff"/><rect x="28" y="108" width="70" height="8" rx="4" fill="#8A8EB3"/></svg>'},
+ {t:"¿Qué grabo hoy?",p:"Marca lo que tienes en casa y te armo tu lista de videos en el mejor orden.",
+  img:'<svg viewBox="0 0 220 150" width="220" height="150" aria-hidden="true"><rect x="40" y="10" width="140" height="132" rx="18" fill="#fff"/><rect x="85" y="2" width="50" height="18" rx="8" fill="#17183B"/><path d="m62 48 9 9 16-18M62 88l9 9 16-18" fill="none" stroke="#22C55E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="100" y="44" width="58" height="10" rx="5" fill="#C9CFFF"/><rect x="100" y="84" width="58" height="10" rx="5" fill="#C9CFFF"/><rect x="62" y="116" width="96" height="10" rx="5" fill="#FFC93C"/></svg>'},
+ {t:"¿Cuándo cobro?",p:"Toca el día en que grabaste y te digo la fecha aproximada de pago.",
+  img:'<svg viewBox="0 0 220 150" width="220" height="150" aria-hidden="true"><rect x="40" y="18" width="140" height="124" rx="20" fill="#fff"/><rect x="40" y="18" width="140" height="36" rx="18" fill="#17183B"/><rect x="66" y="6" width="12" height="26" rx="6" fill="#17183B"/><rect x="142" y="6" width="12" height="26" rx="6" fill="#17183B"/><circle cx="110" cy="98" r="30" fill="#FFC93C"/><text x="110" y="110" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="34" fill="#17183B">20</text></svg>'}
+];
+
+{const st=document.createElement("style");st.textContent=MKCSS;document.head.appendChild(st);}
+const esIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const esAnd=/Android/.test(navigator.userAgent);
+const instalada=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+let promptInst=null,so=esAnd?"and":"ios";
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptInst=e;});
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+if(!instalada&&!(+ls.get("noinst")>Date.now()))$("inst").hidden=false;
+function pasosGuia(){
+  document.querySelectorAll("[data-so]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.so===so));
+  const P=(n,t,img)=>`<li><span class="paso"><span class="num">${n}</span>${t}</span>${img}</li>`;
+  if(so==="ios"){
+    $("guiaPasos").innerHTML=`<ol class="ipasos">
+      ${P(1,"Abajo, toca los tres puntos ···",MK.iosDots())}
+      ${P(2,"Toca «Compartir»",MK.iosMenu())}
+      ${P(3,"Baja un poco y toca «Agregar a pantalla de inicio»",MK.iosShare())}
+      ${P(4,"Arriba a la derecha, toca «Agregar»",MK.iosAdd())}</ol>
+      <p class="nota-i"><b>¿No ves los tres puntos?</b> Busca abajo el cuadrito con una flecha hacia arriba (Compartir), tócalo y sigue desde el paso 3. Si la abriste dentro de WhatsApp, primero toca «Abrir en Safari».</p>`;
+  }else{
+    $("guiaPasos").innerHTML=`${promptInst?`<button type="button" class="inst-ya" id="instYa">Instalar ahora</button><p class="nota-i" style="margin:0 0 16px">Si el botón no funciona, sigue estos pasos:</p>`:""}
+      <ol class="ipasos">
+      ${P(1,"Arriba a la derecha, toca los tres puntos ⋮",MK.andMenu())}
+      ${P(2,"Toca «Agregar a la pantalla principal» (o «Instalar aplicación»)",MK.andList())}
+      ${P(3,"Toca «Instalar»",MK.andDlg())}</ol>
+      <p class="nota-i"><b>¿Se abrió dentro de WhatsApp?</b> Toca ⋮ y luego «Abrir en Chrome», y repite los pasos.</p>`;
+  }
+}
+function abrirDlg(d){try{d.showModal();}catch(_){d.setAttribute("open","");}dlgAbierto=d;try{history.pushState({dlg:d.id,v:(history.state||{}).v,arg:(history.state||{}).arg},"",location.href);}catch(_){}}
+function cerrarDlg(d){if(!d.open)return;d.close();if(dlgAbierto===d){dlgAbierto=null;if(history.state&&history.state.dlg)history.back();}}
+["guia","bien"].forEach(id=>$(id).addEventListener("cancel",e=>{e.preventDefault();id==="bien"?cerrarBien():cerrarDlg($(id));}));
+function abrirGuia(){pasosGuia();abrirDlg($("guia"));}
+$("como").addEventListener("click",abrirGuia);
+$("noinst").addEventListener("click",()=>{$("inst").hidden=true;ls.set("noinst",Date.now()+7*864e5);});
+$("guia").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.so){so=b.dataset.so;pasosGuia();}
+  else if("cerrar" in b.dataset)cerrarDlg($("guia"));
+  else if(b.id==="instYa"&&promptInst){promptInst.prompt();const r=await promptInst.userChoice;promptInst=null;if(r.outcome==="accepted"){cerrarDlg($("guia"));$("inst").hidden=true;}else pasosGuia();}
+});
+$("guia").addEventListener("click",e=>{if(e.target===$("guia"))cerrarDlg($("guia"));});
+/* bienvenida */
+let iSl=0;
+$("slides").innerHTML=BIENV.map(s=>`<div class="slide">${s.img}<h2>${esc(s.t)}</h2><p>${esc(s.p)}</p></div>`).join("");
+$("puntos").innerHTML=BIENV.map(()=>"<i></i>").join("");
+const marcaSl=()=>{$("puntos").querySelectorAll("i").forEach((p,i)=>p.classList.toggle("on",i===iSl));$("sig").textContent=iSl===BIENV.length-1?"Empezar":"Siguiente";};
+$("slides").addEventListener("scroll",()=>{const i=Math.round($("slides").scrollLeft/$("slides").clientWidth);if(i!==iSl){iSl=i;marcaSl();}},{passive:true});
+const cerrarBien=()=>{ls.set("bienvenida","1");cerrarDlg($("bien"));};
+$("sig").addEventListener("click",()=>{if(iSl>=BIENV.length-1){cerrarBien();return;}iSl++;$("slides").children[iSl].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});marcaSl();});
+$("saltar").addEventListener("click",cerrarBien);
+addEventListener("keydown",e=>{if(!$("bien").open)return;if(e.key==="ArrowRight")$("sig").click();if(e.key==="ArrowLeft"&&iSl>0){iSl--;$("slides").children[iSl].scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});marcaSl();}});
+function abrirBien(){iSl=0;marcaSl();abrirDlg($("bien"));requestAnimationFrame(()=>{$("slides").scrollLeft=0;});}
+$("ayuda").addEventListener("click",abrirBien);
+
+/* funcionar sin internet (solo cuando la página está alojada, no en esta vista de prueba) */
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+
+window.__buscar=buscar;
+{const q=$("q").value.trim();if(q)ultimaQ=q;const [v,a]=desdeHash();ir(v,a,{reemplazar:true,subir:false});}
+if(!ls.get("bienvenida"))abrirBien();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
